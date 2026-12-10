@@ -72,15 +72,17 @@ See [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) for grain, business keys, relatio
 - **Idempotency:** re-runs upsert on business keys — no duplicate analytical rows  
 - **Missing values:** never coerced to zero  
 
-## Future work: data quality and testing (not completed)
+## Future work: data quality and testing (incomplete)
 
-We did **not** complete assessment item **4. Data quality and testing**. Treat the following as planned future work:
+**Status: incomplete — deferred to future work.**
+
+Assessment item **4. Data quality and testing** was **not completed** for this submission. In particular, the **test piece** (automated offline tests / data-quality suite) is unfinished and should be treated as future work:
 
 - Implement automated data-quality checks and tests that give confidence in correctness and safe reprocessing
 - Check that related indicators are consistent with each other (e.g. GDP vs GDP per capita × population)
 - Ensure tests run **without calling the live API** (fixtures/mocks only)
 
-Until that work is finished, do not rely on an automated DQ/test suite as a completed deliverable for this submission.
+Do not treat testing or DQ automation as a finished deliverable until this future work is done.
 
 ## Production design note
 
