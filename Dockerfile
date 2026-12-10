@@ -19,7 +19,7 @@ COPY pipeline ./pipeline
 COPY tests ./tests
 COPY run_ingest.sh ./run_ingest.sh
 
-RUN mkdir -p /opt/dagster/app/data/raw /opt/dagster/app/data/analytical \
+RUN mkdir -p /opt/dagster/app/data/raw /opt/dagster/app/data/analytical /opt/dagster/app/data/reports \
     && chmod +x /opt/dagster/app/run_ingest.sh
 
 ENV PIPELINE_CONFIG_PATH=/opt/dagster/app/config/pipeline.yaml

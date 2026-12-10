@@ -1,6 +1,6 @@
 # World Bank Indicators Pipeline
 
-Local Dagster pipeline that ingests yearly country indicators from the public World Bank API and prepares an analytics-ready table.
+Local Dagster pipeline that ingests yearly country indicators from the public World Bank API, prepares analytics tables, and generates reporting outputs.
 
 ## Prerequisites
 
@@ -19,7 +19,8 @@ This:
 1. Pulls country metadata and indicator observations from the World Bank API  
 2. Writes raw JSON under `data/raw/`  
 3. Upserts cleaned tables in SQLite  
-4. Builds analytics-ready `indicator_values`
+4. Builds analytics-ready `indicator_values`  
+5. Creates reporting SQL views + CSV samples + interactive HTML
 
 ## Optional: Dagster UI
 
@@ -45,9 +46,18 @@ Then re-run the command above.
 
 | Path | Contents |
 | --- | --- |
-| `data/raw/countries/page_*.json` | Raw country API payloads |
-| `data/raw/indicators/<code>/page_*.json` | Raw indicator API payloads |
-| `data/analytical/worldbank.sqlite` | Cleaned tables + analytics `indicator_values` |
+| `data/raw/...` | Raw API payloads |
+| `data/analytical/worldbank.sqlite` | Cleaned tables, `indicator_values`, reporting views |
+| `data/reports/indicators_report.html` | Interactive HTML report |
+| `data/reports/*.csv` | Sample reporting extracts |
+
+Open the report:
+
+```bash
+open data/reports/indicators_report.html
+```
+
+Reporting views and YoY rules: [`docs/REPORTS.md`](docs/REPORTS.md)
 
 ## Data model
 
@@ -68,8 +78,4 @@ See [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) for grain, business keys, relatio
 docker compose run --rm --build dagster pytest -q
 ```
 
-These tests use fixture data only. They do **not** call the World Bank API.
-
-## Scope so far
-
-Ingestion + data model / transformations + data quality tests. Reporting CSV outputs are next.
+Results print in the terminal (`9 passed`, etc.). These tests use fixture data only.

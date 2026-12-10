@@ -70,6 +70,10 @@ class PipelineConfig:
     def analytical_db(self) -> Path:
         return Path(self.raw["paths"]["analytical_db"])
 
+    @property
+    def reports_dir(self) -> Path:
+        return Path(self.raw["paths"].get("reports_dir", "data/reports"))
+
 
 def load_pipeline_config(config_path: Path | None = None) -> PipelineConfig:
     path = Path(config_path) if config_path else DEFAULT_CONFIG_PATH

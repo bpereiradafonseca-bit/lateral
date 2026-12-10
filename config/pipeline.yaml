@@ -34,3 +34,4 @@ scope:
 paths:
   raw_dir: "data/raw"
   analytical_db: "data/analytical/worldbank.sqlite"
+  reports_dir: "data/reports"
