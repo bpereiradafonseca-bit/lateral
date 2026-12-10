@@ -76,3 +76,7 @@ Edit [`config/pipeline.yaml`](../config/pipeline.yaml) only:
 3. **Change years** — update `year_start` / `year_end`
 
 Then re-run the pipeline. The same assets loop over config; you do not copy pipeline code.
+
+## Reporting
+
+SQL views and the interactive HTML report are documented in [`REPORTS.md`](REPORTS.md).
