@@ -69,6 +69,17 @@ def init_analytical_schema(conn: sqlite3.Connection) -> None:
             source_lastupdated TEXT,
             PRIMARY KEY (country_iso3, indicator_code, year)
         );
+
+        CREATE TABLE IF NOT EXISTS indicator_values (
+            country_code TEXT NOT NULL,
+            country_name TEXT,
+            indicator_code TEXT NOT NULL,
+            indicator_name TEXT,
+            year INTEGER NOT NULL,
+            value REAL,
+            is_missing INTEGER NOT NULL,
+            PRIMARY KEY (country_code, indicator_code, year)
+        );
         """
     )
     conn.commit()
@@ -108,6 +119,24 @@ def upsert_indicator_observations(
             :country_iso3, :indicator_code, :year, :value, :indicator_name, :country_name,
             :unit, :obs_status, :decimal, :source_request_url, :source_fetched_at,
             :source_raw_path, :source_page, :source_lastupdated
+        )
+        """,
+        list(rows),
+    )
+    conn.commit()
+    return len(rows)
+
+
+def upsert_indicator_values(conn: sqlite3.Connection, rows: Sequence[Dict[str, Any]]) -> int:
+    init_analytical_schema(conn)
+    conn.executemany(
+        """
+        INSERT OR REPLACE INTO indicator_values (
+            country_code, country_name, indicator_code, indicator_name,
+            year, value, is_missing
+        ) VALUES (
+            :country_code, :country_name, :indicator_code, :indicator_name,
+            :year, :value, :is_missing
         )
         """,
         list(rows),

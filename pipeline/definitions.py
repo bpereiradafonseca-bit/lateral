@@ -8,10 +8,10 @@ from pipeline.resources import WorldBankApiResource
 
 world_bank_ingest_job = define_asset_job(
     name="world_bank_ingest_job",
-    selection=AssetSelection.groups("ingest_raw", "ingest_analytical"),
+    selection=AssetSelection.groups("ingest_raw", "ingest_analytical", "prepare"),
     description=(
-        "Retrieve World Bank country metadata and indicator observations, "
-        "persist raw API payloads, and upsert idempotent analytical records."
+        "Retrieve World Bank data, write cleaned tables, and build the "
+        "analytics-ready indicator_values table."
     ),
 )
 

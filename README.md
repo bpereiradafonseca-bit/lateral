@@ -1,12 +1,12 @@
 # World Bank Indicators Pipeline
 
-Local Dagster pipeline that ingests yearly country indicators from the public World Bank API.
+Local Dagster pipeline that ingests yearly country indicators from the public World Bank API and prepares an analytics-ready table.
 
 ## Prerequisites
 
 - Docker Desktop (or Docker Engine + Compose)
 
-## Run ingestion (single command)
+## Run pipeline (single command)
 
 From a clean checkout:
 
@@ -14,7 +14,12 @@ From a clean checkout:
 docker compose run --rm --build dagster ./run_ingest.sh
 ```
 
-This retrieves country metadata and indicator observations, writes raw API payloads under `data/raw/`, and upserts analytical rows into `data/analytical/worldbank.sqlite`.
+This:
+
+1. Pulls country metadata and indicator observations from the World Bank API  
+2. Writes raw JSON under `data/raw/`  
+3. Upserts cleaned tables in SQLite  
+4. Builds analytics-ready `indicator_values`
 
 ## Optional: Dagster UI
 
@@ -26,23 +31,37 @@ Open http://localhost:3000 and run job `world_bank_ingest_job`.
 
 ## Configuration
 
-Edit [`config/pipeline.yaml`](config/pipeline.yaml) for countries, indicators, years, API paging/retries, and local paths. No API key or cloud account is required.
+Edit [`config/pipeline.yaml`](config/pipeline.yaml) for countries, indicators, years, API settings, and paths. No API key or cloud account is required.
+
+### Add a country or indicator (no code copy)
+
+- Country → append ISO3 under `scope.countries`  
+- Indicator → add code + `name` under `scope.indicators`  
+- Years → change `year_start` / `year_end`
+
+Then re-run the command above.
 
 ## Outputs
 
 | Path | Contents |
 | --- | --- |
-| `data/raw/countries/page_*.json` | Full country metadata API page payloads + provenance envelope |
-| `data/raw/indicators/<code>/page_*.json` | Full indicator observation API page payloads + provenance envelope |
-| `data/analytical/worldbank.sqlite` | Tables `country_metadata` and `indicator_observations` |
+| `data/raw/countries/page_*.json` | Raw country API payloads |
+| `data/raw/indicators/<code>/page_*.json` | Raw indicator API payloads |
+| `data/analytical/worldbank.sqlite` | Cleaned tables + analytics `indicator_values` |
 
-## Ingestion guarantees
+## Data model
 
-- **Paging / failures:** The World Bank client follows `pages` until complete and retries transient network/5xx errors with backoff.
-- **Traceability:** Each analytical row stores `source_request_url`, `source_fetched_at`, `source_raw_path`, `source_page`, and `source_lastupdated`.
-- **Idempotency:** Raw files use deterministic paths (overwrite on re-run). Analytical tables use primary keys with `INSERT OR REPLACE`, so a re-run with unchanged source data does not create duplicate rows.
-- **Missing values:** API `null` values are stored as SQL `NULL` (never coerced to zero).
+See [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) for grain, business keys, relationships, and missing-value rules.
 
-## Scope covered so far
+**Analysts:** query `indicator_values` (friendly names; missing values are `NULL` / `is_missing = 1`).
 
-Data ingestion only. Analytics preparation beyond the normalized observation table and reporting outputs are next.
+## Pipeline guarantees
+
+- **Paging / failures:** API client pages results and retries transient errors  
+- **Traceability:** cleaned rows keep source URL / raw file path / fetch time  
+- **Idempotency:** re-runs upsert on business keys — no duplicate analytical rows  
+- **Missing values:** never coerced to zero  
+
+## Scope so far
+
+Ingestion + data model / transformations. Reporting CSV outputs are next.

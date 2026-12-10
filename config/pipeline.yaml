@@ -6,6 +6,8 @@ world_bank:
   max_retries: 5
   retry_backoff_seconds: 2
 
+# To extend scope: add ISO3 codes under countries, or add indicator code + name.
+# No pipeline code changes required — re-run the job after editing.
 scope:
   countries:
     - BRA
