@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.dagster_home/
+.DS_Store
+*.egg-info/
+.env
+*.log
