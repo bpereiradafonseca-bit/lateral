@@ -9,6 +9,7 @@ services:
       PYTHONPATH: /opt/dagster/app
     volumes:
       - ./pipeline:/opt/dagster/app/pipeline
+      - ./tests:/opt/dagster/app/tests
       - ./workspace.yaml:/opt/dagster/app/workspace.yaml
       - ./config:/opt/dagster/app/config:ro
       - ./data:/opt/dagster/app/data

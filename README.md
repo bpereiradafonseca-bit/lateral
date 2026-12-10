@@ -62,6 +62,14 @@ See [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) for grain, business keys, relatio
 - **Idempotency:** re-runs upsert on business keys — no duplicate analytical rows  
 - **Missing values:** never coerced to zero  
 
+## Tests (offline — no live API)
+
+```bash
+docker compose run --rm --build dagster pytest -q
+```
+
+These tests use fixture data only. They do **not** call the World Bank API.
+
 ## Scope so far
 
-Ingestion + data model / transformations. Reporting CSV outputs are next.
+Ingestion + data model / transformations + data quality tests. Reporting CSV outputs are next.

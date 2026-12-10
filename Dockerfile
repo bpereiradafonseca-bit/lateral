@@ -16,6 +16,7 @@ RUN pip install --no-cache-dir --upgrade pip \
 COPY workspace.yaml .
 COPY config ./config
 COPY pipeline ./pipeline
+COPY tests ./tests
 COPY run_ingest.sh ./run_ingest.sh
 
 RUN mkdir -p /opt/dagster/app/data/raw /opt/dagster/app/data/analytical \
