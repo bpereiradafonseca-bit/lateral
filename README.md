@@ -72,10 +72,57 @@ See [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) for grain, business keys, relatio
 - **Idempotency:** re-runs upsert on business keys — no duplicate analytical rows  
 - **Missing values:** never coerced to zero  
 
-## Tests (offline — no live API)
+## Future work: data quality and testing (not completed)
 
-```bash
-docker compose run --rm --build dagster pytest -q
-```
+We did **not** complete assessment item **4. Data quality and testing**. Treat the following as planned future work:
 
-Results print in the terminal (`9 passed`, etc.). These tests use fixture data only.
+- Implement automated data-quality checks and tests that give confidence in correctness and safe reprocessing
+- Check that related indicators are consistent with each other (e.g. GDP vs GDP per capita × population)
+- Ensure tests run **without calling the live API** (fixtures/mocks only)
+
+Until that work is finished, do not rely on an automated DQ/test suite as a completed deliverable for this submission.
+
+## Production design note
+
+How this local design would operate in production (bullet summary).
+
+### Scheduling and incremental refreshes
+
+- Run `world_bank_ingest_job` on a Dagster **schedule** (e.g. daily or weekly); add a **sensor** if upstream publish signals become available.
+- For this small config-driven scope, a full refresh of the configured countries/indicators/years is acceptable and simple.
+- For larger history, partition by year (and optionally country): only re-extract partitions whose World Bank `lastupdated` (or equivalent watermark) changed since the last successful run.
+- Keep `config/pipeline.yaml` (or env-specific config) as the source of truth for scope so schedule runs do not require code changes.
+
+### Handling late, corrected, or changed source data
+
+- Store raw API payloads in immutable/versioned paths (e.g. include fetch timestamp) so corrections never silently destroy audit history; today’s deterministic overwrite paths would become dated snapshots in production.
+- Continue **upserting** cleaned and analytics tables on business keys (`country`, `indicator`, `year`) so late corrections replace prior values instead of duplicating rows.
+- After corrected raw lands, re-materialize downstream assets (`indicator_values` → reporting views/HTML) so reports stay consistent with the latest accepted source.
+
+### Monitoring, alerting, and data-quality failures
+
+- Alert on Dagster run failures, long runtimes, and empty extracts (zero rows for an expected partition).
+- Once data-quality work is completed (see Future work above), promote those checks into **asset checks / gates** and fail or warn the run on threshold breaches (unique grain, missing-value flags, related-indicator consistency).
+- Track and alert on rising missingness, unexpected YoY spikes, and row-count drift vs the previous successful run.
+- Ship run metadata (row counts, missing %, DQ results) to logs/metrics (CloudWatch, Azure Monitor, Datadog, etc.).
+
+### Backfills and replay-ability
+
+- Replay any slice by adjusting year range and country/indicator lists in config, then re-running the same job — no one-off scripts.
+- Idempotent upserts make reprocessing safe: re-running the same scope does not create duplicate analytical records.
+- For large backfills, run partitioned Dagster backfills (by year) with bounded concurrency against the API and the warehouse.
+- Replay from retained raw snapshots when the API is unavailable or when you need bit-for-bit reproducibility of a past extract.
+
+### Mapping local design to cloud (AWS or Azure)
+
+| Local piece | AWS-oriented | Azure-oriented |
+| --- | --- | --- |
+| Dagster assets / `world_bank_ingest_job` | Dagster on ECS/EKS (or orchestrate Glue jobs from Dagster) | Dagster on AKS / Container Apps |
+| `data/raw/` JSON | S3 (raw zone) | ADLS Gen2 (raw container) |
+| Clean / prepare transforms | AWS Glue or EMR (Spark) | ADF + Synapse Spark / Fabric notebooks |
+| SQLite tables (`indicator_values`, views) | Snowflake tables (load via Snowpipe / COPY from S3) | Snowflake on Azure, or Synapse/Fabric warehouse |
+| Reports (CSV / HTML) | Export to S3 + BI (QuickSight/Tableau) or static hosting | Export to ADLS + Power BI / static web app |
+| Config (`pipeline.yaml`) | S3/SSM + CI-deployed config per env | Azure App Config / Key Vault + repo config |
+| DQ + tests (future) | CI pytest + warehouse DQ jobs / Great Expectations optional | Same pattern on Azure DevOps / GitHub Actions |
+
+Same logical flow in either cloud: **extract → raw object store → transform (Glue/EMR or Synapse/Fabric) → warehouse (Snowflake or equivalent) → reporting**, with Dagster owning schedule, lineage, retries, and backfills.
