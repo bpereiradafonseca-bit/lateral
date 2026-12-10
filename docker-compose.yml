@@ -5,10 +5,11 @@ services:
       - "3000:3000"
     environment:
       DAGSTER_HOME: /opt/dagster/dagster_home
+      PIPELINE_CONFIG_PATH: /opt/dagster/app/config/pipeline.yaml
+      PYTHONPATH: /opt/dagster/app
     volumes:
       - ./pipeline:/opt/dagster/app/pipeline
       - ./workspace.yaml:/opt/dagster/app/workspace.yaml
-      - dagster_home:/opt/dagster/dagster_home
-
-volumes:
-  dagster_home:
+      - ./config:/opt/dagster/app/config:ro
+      - ./data:/opt/dagster/app/data
+      - ./dagster_home:/opt/dagster/dagster_home
