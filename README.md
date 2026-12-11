@@ -57,6 +57,21 @@ Open the report:
 open data/reports/indicators_report.html
 ```
 
+### Technical meeting decks
+
+Self-contained HTML in `documentation/` (01–03 = one-page overviews; 04 = full slides with ← →):
+
+```bash
+open documentation/presentations-index.html
+```
+
+| Deck | File |
+| --- | --- |
+| Repo files & run order (1 page) | [`documentation/01-repo-and-run-order.html`](documentation/01-repo-and-run-order.html) |
+| Data model (1 page) | [`documentation/02-data-model.html`](documentation/02-data-model.html) |
+| Architecture (1 page) | [`documentation/03-architecture.html`](documentation/03-architecture.html) |
+| End-to-end presentation (slides) | [`documentation/04-end-to-end-presentation.html`](documentation/04-end-to-end-presentation.html) |
+
 Reporting views and YoY rules: [`docs/REPORTS.md`](docs/REPORTS.md)
 
 ## Data model

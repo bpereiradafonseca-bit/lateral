@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>01 — Repo &amp; run order (overview)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1c1a; --panel: #18332d; --ink: #e8f2ef; --muted: #9bb5ae;
+      --accent: #d4a15a; --line: rgba(232,242,239,.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 480px at 0% 0%, rgba(212,161,90,.16), transparent 55%),
+        radial-gradient(700px 400px at 100% 100%, rgba(74,140,122,.2), transparent 50%),
+        var(--bg);
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+    .top { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: baseline; margin-bottom: 1.5rem; }
+    .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .78rem; }
+    a.back { color: var(--accent); text-decoration: none; font-size: .92rem; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 0 0 .5rem; }
+    .lede { color: var(--muted); margin: 0 0 1.75rem; max-width: 40rem; line-height: 1.5; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent), var(--panel);
+      border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem 1.15rem;
+    }
+    .card h2 { margin: 0 0 .65rem; font-size: 1.05rem; }
+    .card p, .card li { color: var(--muted); font-size: .95rem; line-height: 1.45; margin: 0; }
+    .card ul { margin: 0; padding-left: 1.1rem; }
+    .card li { margin: .3rem 0; }
+    strong { color: var(--ink); }
+    code, .mono { font-family: "IBM Plex Mono", monospace; color: #dceee8; font-size: .88rem; }
+    .flow {
+      margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .45rem; align-items: center;
+    }
+    .chip {
+      background: rgba(74,140,122,.18); border: 1px solid rgba(74,140,122,.35);
+      border-radius: 999px; padding: .4rem .7rem; font-size: .85rem;
+    }
+    .arrow { color: var(--accent); font-weight: 700; }
+    .cmd {
+      margin-top: 1rem; grid-column: 1 / -1;
+      font-family: "IBM Plex Mono", monospace; background: rgba(0,0,0,.28);
+      border: 1px solid var(--line); border-radius: 12px; padding: .85rem 1rem; color: #dceee8;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <div class="eyebrow">Overview 01 · one page</div>
+      <a class="back" href="presentations-index.html">All decks</a>
+    </div>
+    <h1>Repo files &amp; run order</h1>
+    <p class="lede">High-level map of what matters in the repo and the order Dagster materializes assets when the pipeline runs.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Entry &amp; runtime</h2>
+        <ul>
+          <li><strong>run_ingest.sh</strong> — starts <code>world_bank_ingest_job</code></li>
+          <li><strong>docker-compose.yml / Dockerfile</strong> — local container run</li>
+          <li><strong>workspace.yaml</strong> → <code>pipeline/definitions.py</code></li>
+          <li><strong>config/pipeline.yaml</strong> — countries, indicators, years</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Pipeline code</h2>
+        <ul>
+          <li><strong>resources/world_bank.py</strong> — API paging + retries</li>
+          <li><strong>assets/raw.py</strong> — write raw JSON</li>
+          <li><strong>assets/analytical.py</strong> — cleaned SQLite tables</li>
+          <li><strong>assets/prepare.py</strong> — <code>indicator_values</code></li>
+          <li><strong>assets/report.py</strong> + <strong>reporting.py</strong> — views / CSV / HTML</li>
+        </ul>
+      </div>
+      <div class="card" style="grid-column: 1 / -1;">
+        <h2>Execution order</h2>
+        <div class="flow">
+          <span class="chip">raw_country_metadata</span><span class="arrow">→</span>
+          <span class="chip">raw_indicator_observations</span><span class="arrow">→</span>
+          <span class="chip">country_metadata</span><span class="arrow">→</span>
+          <span class="chip">indicator_observations</span><span class="arrow">→</span>
+          <span class="chip">indicator_values</span><span class="arrow">→</span>
+          <span class="chip">reporting_outputs</span>
+        </div>
+        <p style="margin-top:.85rem">Groups: <strong>ingest_raw</strong> → <strong>ingest_analytical</strong> → <strong>prepare</strong> → <strong>report</strong>. Outputs land in <code>data/raw/</code>, <code>data/analytical/</code>, <code>data/reports/</code>.</p>
+      </div>
+      <div class="cmd">docker compose run --rm --build dagster ./run_ingest.sh</div>
+    </div>
+  </main>
+</body>
+</html>
