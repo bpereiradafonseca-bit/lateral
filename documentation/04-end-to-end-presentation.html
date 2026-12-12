@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>04 — End-to-end presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1c1a; --panel: #18332d; --ink: #e8f2ef; --muted: #9bb5ae;
+      --accent: #d4a15a; --line: rgba(232,242,239,.12);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--ink);
+      background:
+        radial-gradient(1000px 560px at 10% -20%, rgba(212,161,90,.16), transparent 55%),
+        radial-gradient(800px 420px at 100% 100%, rgba(74,140,122,.2), transparent 45%),
+        var(--bg);
+      overflow: hidden;
+    }
+    .slide {
+      position: absolute; inset: 0; padding: clamp(1.5rem, 4vw, 3.5rem);
+      display: none; flex-direction: column; justify-content: center;
+      max-width: 1100px; margin: 0 auto;
+      opacity: 0; transform: translateY(12px);
+      transition: opacity .35s ease, transform .35s ease;
+    }
+    .slide.active { display: flex; opacity: 1; transform: none; }
+    .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; margin-bottom: .75rem; }
+    h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 700; line-height: 1.15; margin: 0 0 1rem; }
+    h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+    h2 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); }
+    p, li { color: var(--muted); line-height: 1.55; font-size: clamp(1rem, 1.5vw, 1.12rem); }
+    ul { padding-left: 1.2rem; }
+    li { margin: .35rem 0; }
+    strong { color: var(--ink); }
+    code { font-family: "IBM Plex Mono", monospace; color: #dceee8; }
+    .mermaid { background: rgba(0,0,0,.22); border-radius: 14px; padding: .85rem; }
+    .grid-2, .grid-3 { display: grid; gap: 1rem; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1rem; }
+    .card h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+    .card p { margin: 0; font-size: .95rem; }
+    .quote {
+      font-family: Fraunces, Georgia, serif; font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+      color: var(--ink); line-height: 1.4; max-width: 40rem;
+    }
+    .warn {
+      border: 1px solid rgba(212,161,90,.45); background: rgba(212,161,90,.1);
+      border-radius: 14px; padding: 1rem 1.1rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { text-align: left; padding: .48rem .4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--accent); }
+    td { color: var(--muted); }
+    .bar {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.25rem; background: rgba(15,28,26,.88); border-top: 1px solid var(--line);
+      font-size: .85rem; color: var(--muted);
+    }
+    .bar a { color: var(--accent); text-decoration: none; }
+    .progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); width: 0; }
+    .mono-box {
+      font-family: "IBM Plex Mono", monospace; background: rgba(0,0,0,.28);
+      border: 1px solid var(--line); border-radius: 12px; padding: .85rem 1rem; color: #dceee8;
+    }
+    .credit {
+      margin-top: 1.25rem; max-width: 40rem;
+      border-left: 3px solid var(--accent);
+      padding: .65rem 0 .65rem 1rem;
+      color: var(--muted); font-size: .98rem; line-height: 1.5;
+    }
+    .credit strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="deck" id="deck">
+    <section class="slide active">
+      <div class="eyebrow">Deck 04 · Full presentation</div>
+      <h1>World Bank indicators pipeline</h1>
+      <p>End-to-end: problem, design, implementation, outputs, production posture, and open items.</p>
+      <div class="credit">
+        <strong>AI disclosure:</strong> This exercise was completed with assistance from
+        <strong>Auto</strong> (Cursor’s AI coding agent, Composer). Design discussions,
+        implementation, docs, and meeting materials were built collaboratively with AI help.
+        The assessment explicitly encourages AI tool use.
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Transparency</div>
+      <h2>How AI was used</h2>
+      <ul>
+        <li>Requirements walkthrough and phased planning before coding</li>
+        <li>Scaffolding Docker + Dagster, ingest, model, and reporting layers</li>
+        <li>README / docs and these presentation decks</li>
+        <li>Human ownership: decisions, review, run verification, and what to present as incomplete (DQ/tests)</li>
+      </ul>
+      <div class="credit">
+        Credit: <strong>Auto</strong> — AI coding assistant in Cursor (Composer).
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Agenda</div>
+      <h2>What we’ll cover</h2>
+      <ul>
+        <li>Business problem &amp; constraints</li>
+        <li>Solution shape (Dagster + Docker + config)</li>
+        <li>Ingestion → model → reporting</li>
+        <li>Demo commands &amp; artifacts</li>
+        <li>Production design note</li>
+        <li>Incomplete / future work (tests &amp; DQ)</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Problem</div>
+      <h2>What the research team needed</h2>
+      <p class="quote">A dependable, traceable yearly dataset of country indicators that analysts can query without knowing the World Bank API — treating missing data as meaningful, not zero.</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Scope locked</div>
+      <h2>Assessment inputs</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Countries</h3>
+          <p>BRA, CAN, DEU, GBR, IND, JPN, MEX, USA, ZAF</p>
+        </div>
+        <div class="card">
+          <h3>Indicators</h3>
+          <p>Population, GDP, GDP/capita, life expectancy</p>
+        </div>
+        <div class="card">
+          <h3>Years</h3>
+          <p>2018–2024 inclusive</p>
+        </div>
+        <div class="card">
+          <h3>Source</h3>
+          <p>Public World Bank API only — no keys or paid accounts</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Approach</div>
+      <h2>Why this design</h2>
+      <ul>
+        <li><strong>Dagster assets</strong> — named data products with clear dependencies</li>
+        <li><strong>Docker</strong> — one local command from a clean checkout</li>
+        <li><strong>Config YAML</strong> — extend countries/indicators without copying code</li>
+        <li><strong>Layered storage</strong> — raw ≠ cleaned ≠ analytics-ready</li>
+        <li><strong>Upserts</strong> — safe reprocessing without duplicate rows</li>
+        <li><strong>AI-assisted build</strong> — implemented with Auto (Cursor / Composer), with human review</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Architecture</div>
+      <h2>End-to-end flow</h2>
+      <div class="mermaid">
+flowchart LR
+  yaml[pipeline.yaml] --> job[world_bank_ingest_job]
+  api[World Bank API] --> raw[Raw JSON]
+  job --> raw
+  raw --> cleaned[Cleaned SQLite]
+  cleaned --> values[indicator_values]
+  values --> out[Views + CSV + HTML]
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Ingestion</div>
+      <h2>Extract with confidence</h2>
+      <ul>
+        <li>Client pages through API responses and retries transient failures</li>
+        <li>Raw pages saved under <code>data/raw/</code> with URL + timestamp</li>
+        <li>Cleaned tables keep provenance columns for audit</li>
+        <li>Natural keys prevent duplicates on re-run</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Data model</div>
+      <h2>Analyst-facing grain</h2>
+      <div class="grid-3">
+        <div class="card"><h3>Raw</h3><p>API JSON as received</p></div>
+        <div class="card"><h3>Cleaned</h3><p>Flattened + provenance</p></div>
+        <div class="card"><h3>Analytics</h3><p><code>indicator_values</code></p></div>
+      </div>
+      <p style="margin-top:1rem"><strong>Grain:</strong> country × indicator × year<br/>
+      <strong>Key:</strong> <code>(country_code, indicator_code, year)</code><br/>
+      <strong>Missing:</strong> NULL + <code>is_missing</code> — never zero-filled</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Reporting</div>
+      <h2>Four questions → views + HTML</h2>
+      <table>
+        <thead><tr><th>View</th><th>Answers</th></tr></thead>
+        <tbody>
+          <tr><td><code>v_missing_values</code></td><td>Missing / incomplete combinations</td></tr>
+          <tr><td><code>v_yoy_change</code></td><td>YoY change; null % when prior null/0</td></tr>
+          <tr><td><code>v_latest_by_indicator</code></td><td>Latest available year comparison</td></tr>
+          <tr><td><code>v_by_income_group_year</code></td><td>Indicators by income group × year</td></tr>
+        </tbody>
+      </table>
+      <p>Interactive deck: <code>data/reports/indicators_report.html</code></p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Demo</div>
+      <h2>Commands to show live</h2>
+      <div class="mono-box">docker compose run --rm --build dagster ./run_ingest.sh</div>
+      <p style="margin-top:.8rem">Then open:</p>
+      <ul>
+        <li><code>data/reports/indicators_report.html</code> — metrics &amp; tables</li>
+        <li><code>documentation/presentations-index.html</code> — these meeting decks</li>
+        <li>Optional UI: <code>docker compose up --build</code> → localhost:3000</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Production</div>
+      <h2>Operate beyond laptop</h2>
+      <ul>
+        <li>Schedule / sensors in Dagster; partition by year as data grows</li>
+        <li>Version raw snapshots; upsert analytics on business keys for corrections</li>
+        <li>Monitor run failures, empty extracts, missingness drift</li>
+        <li>Replay via config scope — idempotent reprocessing</li>
+        <li>Map raw→S3/ADLS, transforms→Glue/EMR or Synapse, warehouse→Snowflake</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Open item</div>
+      <h2>Incomplete: data quality &amp; testing</h2>
+      <div class="warn">
+        <p><strong>Status: incomplete — future work.</strong></p>
+        <ul>
+          <li>Automated DQ checks &amp; safe-reprocessing tests</li>
+          <li>Related-indicator consistency (e.g. GDP vs GDP/capita × population)</li>
+          <li>Offline tests that never call the live API</li>
+        </ul>
+        <p>Do not present the test suite as a finished deliverable.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Closing</div>
+      <h2>Takeaways</h2>
+      <ul>
+        <li>Config-driven local Dagster pipeline, runnable in one Docker command</li>
+        <li>Clear separation of raw / cleaned / analytics / reports</li>
+        <li>Traceable, idempotent ingest with analyst-friendly outputs</li>
+        <li>Production path sketched to Snowflake + Glue/EMR or Azure equivalents</li>
+        <li>DQ/testing explicitly deferred as future work</li>
+        <li>Built with AI assistance from <strong>Auto</strong> (Cursor / Composer)</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Thank you</div>
+      <h1>Questions?</h1>
+      <p>Supporting decks: repo run order · data model · architecture<br/>
+      Index: <code>documentation/presentations-index.html</code></p>
+      <div class="credit">
+        Built with help from <strong>Auto</strong> — Cursor’s AI coding agent (Composer).
+      </div>
+    </section>
+  </div>
+  <div class="bar">
+    <a href="presentations-index.html">All decks</a>
+    <span id="counter">1 / 1</span>
+    <span>← → to navigate</span>
+  </div>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+    const slides = [...document.querySelectorAll('.slide')];
+    let i = 0;
+    const counter = document.getElementById('counter');
+    const progress = document.getElementById('progress');
+    function show(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+      counter.textContent = `${i + 1} / ${slides.length}`;
+      progress.style.width = `${((i + 1) / slides.length) * 100}%`;
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
+    });
+    document.getElementById('deck').addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      show(e.clientX > window.innerWidth / 2 ? i + 1 : i - 1);
+    });
+    show(0);
+  </script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>02 — Data model (UML overview)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1c1a; --panel: #18332d; --ink: #e8f2ef; --muted: #9bb5ae;
+      --accent: #d4a15a; --line: rgba(232,242,239,.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 480px at 90% 0%, rgba(74,140,122,.2), transparent 50%),
+        radial-gradient(700px 400px at 0% 100%, rgba(212,161,90,.12), transparent 45%),
+        var(--bg);
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 2.25rem 1.5rem 2.5rem; }
+    .top { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: baseline; margin-bottom: 1.25rem; }
+    .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .78rem; }
+    a.back { color: var(--accent); text-decoration: none; font-size: .92rem; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(1.8rem, 3.5vw, 2.4rem); margin: 0 0 .4rem; }
+    .lede { color: var(--muted); margin: 0 0 1.25rem; max-width: 48rem; line-height: 1.5; font-size: .98rem; }
+    .uml-wrap {
+      background: rgba(0,0,0,.28);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+    .legend {
+      display: grid;
+      gap: .75rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      margin-top: 1rem;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: .85rem 1rem;
+    }
+    .card h2 { margin: 0 0 .35rem; font-size: .95rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.4; }
+    strong { color: var(--ink); }
+    code { font-family: "IBM Plex Mono", monospace; color: #dceee8; font-size: .82rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <div class="eyebrow">Overview 02 · one page · UML</div>
+      <a class="back" href="presentations-index.html">All decks</a>
+    </div>
+    <h1>Data model design</h1>
+    <p class="lede">
+      UML-style entity diagram of the analytical store.
+      <strong>PK</strong> = primary / business key. Missing values stay <code>NULL</code> (never zero).
+      Raw API JSON lives on disk under <code>data/raw/</code> and feeds cleaned tables.
+    </p>
+
+    <div class="uml-wrap">
+      <pre class="mermaid">
+erDiagram
+  COUNTRY_METADATA ||--o{ INDICATOR_OBSERVATIONS : "has observations"
+  COUNTRY_METADATA ||--o{ INDICATOR_VALUES : "described by"
+  INDICATOR_OBSERVATIONS ||--|| INDICATOR_VALUES : "builds"
+
+  INDICATOR_VALUES ||--o{ V_MISSING_VALUES : "filters"
+  INDICATOR_VALUES ||--o{ V_YOY_CHANGE : "derives"
+  INDICATOR_VALUES ||--o{ V_LATEST_BY_INDICATOR : "derives"
+  INDICATOR_VALUES ||--o{ V_BY_INCOME_GROUP_YEAR : "aggregates"
+
+  COUNTRY_METADATA {
+    string iso3 PK
+    string iso2
+    string name
+    string region
+    string income_level
+    string lending_type
+    string capital_city
+    string source_request_url
+    string source_fetched_at
+    string source_raw_path
+  }
+
+  INDICATOR_OBSERVATIONS {
+    string country_iso3 PK
+    string indicator_code PK
+    int year PK
+    float value
+    string indicator_name
+    string country_name
+    string source_request_url
+    string source_fetched_at
+    string source_raw_path
+  }
+
+  INDICATOR_VALUES {
+    string country_code PK
+    string indicator_code PK
+    int year PK
+    string country_name
+    string indicator_name
+    float value
+    int is_missing
+  }
+
+  V_MISSING_VALUES {
+    string country_code
+    string indicator_code
+    int year
+    int is_missing
+  }
+
+  V_YOY_CHANGE {
+    string country_code
+    string indicator_code
+    int year
+    float value
+    float prior_value
+    float value_change
+    float pct_change
+  }
+
+  V_LATEST_BY_INDICATOR {
+    string country_code
+    string indicator_code
+    int latest_year
+    float value
+  }
+
+  V_BY_INCOME_GROUP_YEAR {
+    string income_level
+    string indicator_code
+    int year
+    float avg_value
+    float min_value
+    float max_value
+    int n_countries
+  }
+      </pre>
+    </div>
+
+    <div class="legend">
+      <div class="card">
+        <h2>Grain</h2>
+        <p>Facts: one row per <strong>country × indicator × year</strong>.</p>
+      </div>
+      <div class="card">
+        <h2>Layers</h2>
+        <p><strong>Cleaned:</strong> country_metadata, indicator_observations · <strong>Analytics:</strong> indicator_values · <strong>Views:</strong> v_*</p>
+      </div>
+      <div class="card">
+        <h2>Config</h2>
+        <p>Canonical indicator names and scope from <code>config/pipeline.yaml</code>.</p>
+      </div>
+    </div>
+  </main>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      securityLevel: 'loose'
+    });
+  </script>
+</body>
+</html>

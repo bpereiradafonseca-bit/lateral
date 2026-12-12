@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.dagster_home/
+dagster_home/**
+!dagster_home/dagster.yaml
+.DS_Store
+*.egg-info/
+.env
+*.log
+data/raw/**
+!data/raw/.gitkeep
+data/analytical/**
+!data/analytical/.gitkeep

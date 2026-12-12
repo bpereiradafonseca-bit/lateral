@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>World Bank Indicators Report</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --line: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 40%, #f8fafc 100%);
+    }
+    header {
+      padding: 2rem 1.5rem 1rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    h1 { margin: 0 0 0.4rem; font-size: 1.8rem; }
+    .subtitle { color: var(--muted); margin: 0; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      max-width: 1100px;
+      margin: 0 auto 1rem;
+      padding: 0 1.5rem;
+    }
+    .tab {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto 2rem;
+      padding: 0 1.5rem;
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 1.25rem;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+    }
+    .panel.active { display: block; }
+    .question { color: var(--muted); }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0 1.25rem;
+    }
+    .metric {
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.8rem;
+    }
+    .metric .label { color: var(--muted); font-size: 0.85rem; }
+    .metric .value { font-size: 1.4rem; font-weight: 700; margin-top: 0.2rem; }
+    .filter {
+      width: 100%;
+      margin: 0.75rem 0;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 0.55rem 0.45rem;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { background: #f8fafc; position: sticky; top: 0; }
+    canvas { margin: 0.5rem 0 1rem; max-height: 280px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>World Bank Indicators Report</h1>
+    <p class="subtitle">Interactive presentation of reporting views with metric details. Generated locally from SQLite views.</p>
+  </header>
+  <div class="tabs"><button class="tab" data-tab="sec-0">Missing / incomplete combinations</button><button class="tab" data-tab="sec-1">Year-over-year change</button><button class="tab" data-tab="sec-2">Latest available year comparison</button><button class="tab" data-tab="sec-3">Indicators by income group and year</button></div>
+  <main>
+    
+            <section class="panel active" id="sec-0">
+              <h2>Missing / incomplete combinations</h2>
+              <p class="question">Which country-indicator-year combinations are missing or incomplete?</p>
+              <div class="metrics"><div class="metric"><div class="label">Rows</div><div class="value">0</div></div><div class="metric"><div class="label">Countries affected</div><div class="value">0</div></div></div>
+              <canvas id="chart-0" height="120"></canvas>
+              <h3>Metric details</h3>
+              
+    <div class="table-wrap">
+      <input class="filter" data-target="table-0" placeholder="Filter table..." />
+      <table id="table-0" class="data-table">
+        <thead><tr><th>country_code</th><th>country_name</th><th>indicator_code</th><th>indicator_name</th><th>year</th><th>value</th><th>is_missing</th></tr></thead>
+        <tbody>
+          <tr><td colspan='99'>No rows</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+            </section>
+            
+            <section class="panel " id="sec-1">
+              <h2>Year-over-year change</h2>
+              <p class="question">What is the year-over-year change for each available indicator?</p>
+              <div class="metrics"><div class="metric"><div class="label">Rows</div><div class="value">252</div></div><div class="metric"><div class="label">Rows with pct_change</div><div class="value">216</div></div></div>
+              <canvas id="chart-1" height="120"></canvas>
+              <h3>Metric details</h3>
+              
+    <div class="table-wrap">
+      <input class="filter" data-target="table-1" placeholder="Filter table..." />
+      <table id="table-1" class="data-table">
+        <thead><tr><th>country_code</th><th>country_name</th><th>indicator_code</th><th>indicator_name</th><th>year</th><th>value</th><th>prior_value</th><th>value_change</th><th>pct_change</th></tr></thead>
+        <tbody>
+          <tr><td>BRA</td><td>Brazil</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2018</td><td>1.91693e+12</td><td></td><td></td><td></td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2019</td><td>1.87329e+12</td><td>1.91693e+12</td><td>-4.36457e+10</td><td>-0.0227685</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2020</td><td>1.47611e+12</td><td>1.87329e+12</td><td>-3.97181e+11</td><td>-0.212023</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2021</td><td>1.67065e+12</td><td>1.47611e+12</td><td>1.9454e+11</td><td>0.131793</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2022</td><td>1.95192e+12</td><td>1.67065e+12</td><td>2.81277e+11</td><td>0.168364</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2023</td><td>2.19113e+12</td><td>1.95192e+12</td><td>2.39208e+11</td><td>0.12255</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>2.18582e+12</td><td>2.19113e+12</td><td>-5.31015e+09</td><td>-0.00242348</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2018</td><td>9300.66</td><td></td><td></td><td></td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2019</td><td>9029.83</td><td>9300.66</td><td>-270.828</td><td>-0.0291193</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2020</td><td>7074.19</td><td>9029.83</td><td>-1955.64</td><td>-0.216575</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2021</td><td>7972.54</td><td>7074.19</td><td>898.343</td><td>0.126989</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2022</td><td>9281.33</td><td>7972.54</td><td>1308.8</td><td>0.164163</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2023</td><td>10377.6</td><td>9281.33</td><td>1096.26</td><td>0.118114</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>10310.5</td><td>10377.6</td><td>-67.0406</td><td>-0.00646013</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2018</td><td>75.633</td><td></td><td></td><td></td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2019</td><td>75.809</td><td>75.633</td><td>0.176</td><td>0.00232703</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2020</td><td>74.506</td><td>75.809</td><td>-1.303</td><td>-0.0171879</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2021</td><td>73.038</td><td>74.506</td><td>-1.468</td><td>-0.0197031</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2022</td><td>74.872</td><td>73.038</td><td>1.834</td><td>0.0251102</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2023</td><td>75.848</td><td>74.872</td><td>0.976</td><td>0.0130356</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>76.023</td><td>75.848</td><td>0.175</td><td>0.00230725</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2018</td><td>2.06107e+08</td><td></td><td></td><td></td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2019</td><td>2.07455e+08</td><td>2.06107e+08</td><td>1.3482e+06</td><td>0.00654124</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2020</td><td>2.08661e+08</td><td>2.07455e+08</td><td>1.20538e+06</td><td>0.00581032</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2021</td><td>2.0955e+08</td><td>2.08661e+08</td><td>889452</td><td>0.00426267</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2022</td><td>2.10306e+08</td><td>2.0955e+08</td><td>756121</td><td>0.0036083</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2023</td><td>2.11141e+08</td><td>2.10306e+08</td><td>834314</td><td>0.00396714</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>2.11999e+08</td><td>2.11141e+08</td><td>857844</td><td>0.0040629</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2018</td><td>1.72533e+12</td><td></td><td></td><td></td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2019</td><td>1.74373e+12</td><td>1.72533e+12</td><td>1.83982e+10</td><td>0.0106636</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2020</td><td>1.65569e+12</td><td>1.74373e+12</td><td>-8.8042e+10</td><td>-0.0504906</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2021</td><td>2.02238e+12</td><td>1.65569e+12</td><td>3.66691e+11</td><td>0.221474</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2022</td><td>2.20056e+12</td><td>2.02238e+12</td><td>1.78185e+11</td><td>0.0881066</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2023</td><td>2.19659e+12</td><td>2.20056e+12</td><td>-3.96895e+09</td><td>-0.00180361</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>2.27008e+12</td><td>2.19659e+12</td><td>7.34824e+10</td><td>0.0334529</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2018</td><td>46539.2</td><td></td><td></td><td></td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2019</td><td>46353</td><td>46539.2</td><td>-186.248</td><td>-0.00400196</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2020</td><td>43537.9</td><td>46353</td><td>-2815.07</td><td>-0.0607312</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2021</td><td>52886.6</td><td>43537.9</td><td>9348.74</td><td>0.214727</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2022</td><td>56496.9</td><td>52886.6</td><td>3610.29</td><td>0.0682646</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2023</td><td>54847.5</td><td>56496.9</td><td>-1649.39</td><td>-0.0291943</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>55015.7</td><td>54847.5</td><td>168.17</td><td>0.00306613</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2018</td><td>81.8037</td><td></td><td></td><td></td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2019</td><td>82.1585</td><td>81.8037</td><td>0.354878</td><td>0.00433817</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2020</td><td>81.53</td><td>82.1585</td><td>-0.628537</td><td>-0.00765029</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2021</td><td>81.4515</td><td>81.53</td><td>-0.0785366</td><td>-0.000963285</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2022</td><td>81.0949</td><td>81.4515</td><td>-0.356585</td><td>-0.00437789</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2023</td><td>81.6263</td><td>81.0949</td><td>0.531463</td><td>0.0065536</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>82.108</td><td>81.6263</td><td>0.481707</td><td>0.00590137</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2018</td><td>3.70726e+07</td><td></td><td></td><td></td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2019</td><td>3.76185e+07</td><td>3.70726e+07</td><td>545875</td><td>0.0147245</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2020</td><td>3.80286e+07</td><td>3.76185e+07</td><td>410143</td><td>0.0109027</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2021</td><td>3.82399e+07</td><td>3.80286e+07</td><td>211226</td><td>0.00555439</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2022</td><td>3.89501e+07</td><td>3.82399e+07</td><td>710268</td><td>0.018574</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2023</td><td>4.00491e+07</td><td>3.89501e+07</td><td>1.09896e+06</td><td>0.0282144</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>4.12623e+07</td><td>4.00491e+07</td><td>1.21324e+06</td><td>0.0302938</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2018</td><td>4.05543e+12</td><td></td><td></td><td></td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2019</td><td>3.95989e+12</td><td>4.05543e+12</td><td>-9.55384e+10</td><td>-0.0235581</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2020</td><td>3.9414e+12</td><td>3.95989e+12</td><td>-1.84958e+10</td><td>-0.00467079</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2021</td><td>4.35525e+12</td><td>3.9414e+12</td><td>4.13853e+11</td><td>0.105002</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2022</td><td>4.20102e+12</td><td>4.35525e+12</td><td>-1.5423e+11</td><td>-0.0354125</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2023</td><td>4.56221e+12</td><td>4.20102e+12</td><td>3.61186e+11</td><td>0.0859757</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>4.68559e+12</td><td>4.56221e+12</td><td>1.23385e+11</td><td>0.027045</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2018</td><td>48916.2</td><td></td><td></td><td></td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2019</td><td>47656.2</td><td>48916.2</td><td>-1259.97</td><td>-0.0257577</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2020</td><td>47394.9</td><td>47656.2</td><td>-261.326</td><td>-0.00548357</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2021</td><td>52349.2</td><td>47394.9</td><td>4954.37</td><td>0.104534</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2022</td><td>50506.5</td><td>52349.2</td><td>-1842.73</td><td>-0.0352007</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2023</td><td>54776.8</td><td>50506.5</td><td>4270.25</td><td>0.0845485</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>56103.7</td><td>54776.8</td><td>1326.97</td><td>0.024225</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2018</td><td>80.8927</td><td></td><td></td><td></td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2019</td><td>81.2927</td><td>80.8927</td><td>0.4</td><td>0.00494482</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2020</td><td>81.0415</td><td>81.2927</td><td>-0.25122</td><td>-0.00309031</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2021</td><td>80.7902</td><td>81.0415</td><td>-0.25122</td><td>-0.00309989</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2022</td><td>80.608</td><td>80.7902</td><td>-0.182195</td><td>-0.00225516</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2023</td><td>81.0415</td><td>80.608</td><td>0.433415</td><td>0.00537682</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>80.7927</td><td>81.0415</td><td>-0.24878</td><td>-0.00306979</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2018</td><td>8.29058e+07</td><td></td><td></td><td></td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2019</td><td>8.3093e+07</td><td>8.29058e+07</td><td>187180</td><td>0.00225774</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2020</td><td>8.31609e+07</td><td>8.3093e+07</td><td>67909</td><td>0.000817265</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2021</td><td>8.31961e+07</td><td>8.31609e+07</td><td>35207</td><td>0.00042336</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2022</td><td>8.31778e+07</td><td>8.31961e+07</td><td>-18265</td><td>-0.000219542</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2023</td><td>8.32873e+07</td><td>8.31778e+07</td><td>109460</td><td>0.00131598</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>8.35166e+07</td><td>8.32873e+07</td><td>229320</td><td>0.00275336</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2018</td><td>2.89703e+12</td><td></td><td></td><td></td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2019</td><td>2.87571e+12</td><td>2.89703e+12</td><td>-2.13179e+10</td><td>-0.00735855</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2020</td><td>2.724e+12</td><td>2.87571e+12</td><td>-1.51709e+11</td><td>-0.0527552</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2021</td><td>3.19456e+12</td><td>2.724e+12</td><td>4.70558e+11</td><td>0.172745</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2022</td><td>3.18124e+12</td><td>3.19456e+12</td><td>-1.33148e+10</td><td>-0.00416797</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2023</td><td>3.4208e+12</td><td>3.18124e+12</td><td>2.39552e+11</td><td>0.0753014</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>3.69554e+12</td><td>3.4208e+12</td><td>2.74743e+11</td><td>0.0803155</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2018</td><td>43704.3</td><td></td><td></td><td></td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2019</td><td>43160.7</td><td>43704.3</td><td>-543.632</td><td>-0.0124389</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2020</td><td>40815.1</td><td>43160.7</td><td>-2345.56</td><td>-0.0543448</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2021</td><td>47695.6</td><td>40815.1</td><td>6880.52</td><td>0.168578</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2022</td><td>47034.8</td><td>47695.6</td><td>-660.87</td><td>-0.013856</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2023</td><td>49919.7</td><td>47034.8</td><td>2884.91</td><td>0.0613357</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>53341.3</td><td>49919.7</td><td>3421.62</td><td>0.0685426</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2018</td><td>81.2561</td><td></td><td></td><td></td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2019</td><td>81.3691</td><td>81.2561</td><td>0.113024</td><td>0.00139097</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2020</td><td>80.3318</td><td>81.3691</td><td>-1.03737</td><td>-0.0127489</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2021</td><td>80.6473</td><td>80.3318</td><td>0.315561</td><td>0.00392822</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2022</td><td>81.0112</td><td>80.6473</td><td>0.363902</td><td>0.00451227</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2023</td><td>81.2381</td><td>81.0112</td><td>0.226878</td><td>0.00280058</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>81.3869</td><td>81.2381</td><td>0.148756</td><td>0.00183111</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2018</td><td>6.6287e+07</td><td></td><td></td><td></td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2019</td><td>6.6628e+07</td><td>6.6287e+07</td><td>341000</td><td>0.0051443</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2020</td><td>6.674e+07</td><td>6.6628e+07</td><td>112000</td><td>0.00168097</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2021</td><td>6.6978e+07</td><td>6.674e+07</td><td>238000</td><td>0.00356608</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2022</td><td>6.7636e+07</td><td>6.6978e+07</td><td>658000</td><td>0.00982412</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2023</td><td>6.8526e+07</td><td>6.7636e+07</td><td>890000</td><td>0.0131587</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>6.9281e+07</td><td>6.8526e+07</td><td>755000</td><td>0.0110177</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2018</td><td>2.70293e+12</td><td></td><td></td><td></td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2019</td><td>2.83561e+12</td><td>2.70293e+12</td><td>1.32677e+11</td><td>0.0490862</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2020</td><td>2.67485e+12</td><td>2.83561e+12</td><td>-1.60755e+11</td><td>-0.0566915</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2021</td><td>3.16727e+12</td><td>2.67485e+12</td><td>4.92419e+11</td><td>0.184092</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2022</td><td>3.24994e+12</td><td>3.16727e+12</td><td>8.26679e+10</td><td>0.0261007</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2023</td><td>3.50091e+12</td><td>3.24994e+12</td><td>2.50968e+11</td><td>0.0772222</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>3.76081e+12</td><td>3.50091e+12</td><td>2.59907e+11</td><td>0.0742401</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2018</td><td>1966.25</td><td></td><td></td><td></td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2019</td><td>2041.43</td><td>1966.25</td><td>75.1741</td><td>0.0382321</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2020</td><td>1907.04</td><td>2041.43</td><td>-134.386</td><td>-0.0658294</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2021</td><td>2239.61</td><td>1907.04</td><td>332.571</td><td>0.174391</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2022</td><td>2279.98</td><td>2239.61</td><td>40.3676</td><td>0.0180244</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2023</td><td>2434.45</td><td>2279.98</td><td>154.467</td><td>0.0677492</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>2591.99</td><td>2434.45</td><td>157.543</td><td>0.0647142</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2018</td><td>70.415</td><td></td><td></td><td></td></tr>
+<tr><td>IND</td><td>India</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2019</td><td>70.746</td><td>70.415</td><td>0.331</td><td>0.0047007</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2020</td><td>70.156</td><td>70.746</td><td>-0.59</td><td>-0.00833969</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2021</td><td>67.282</td><td>70.156</td><td>-2.874</td><td>-0.0409658</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2022</td><td>71.698</td><td>67.282</td><td>4.416</td><td>0.0656342</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2023</td><td>72.003</td><td>71.698</td><td>0.305</td><td>0.00425395</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>72.235</td><td>72.003</td><td>0.232</td><td>0.00322209</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2018</td><td>1.37466e+09</td><td></td><td></td><td></td></tr>
+<tr><td>IND</td><td>India</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2019</td><td>1.38903e+09</td><td>1.37466e+09</td><td>1.43712e+07</td><td>0.0104544</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2020</td><td>1.40262e+09</td><td>1.38903e+09</td><td>1.35874e+07</td><td>0.00978192</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2021</td><td>1.4142e+09</td><td>1.40262e+09</td><td>1.15862e+07</td><td>0.00826041</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2022</td><td>1.42542e+09</td><td>1.4142e+09</td><td>1.12193e+07</td><td>0.00793331</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2023</td><td>1.43807e+09</td><td>1.42542e+09</td><td>1.26464e+07</td><td>0.00887202</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>1.45094e+09</td><td>1.43807e+09</td><td>1.28662e+07</td><td>0.00894685</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2018</td><td>5.15429e+12</td><td></td><td></td><td></td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2019</td><td>5.24576e+12</td><td>5.15429e+12</td><td>9.14613e+10</td><td>0.0177447</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2020</td><td>5.1892e+12</td><td>5.24576e+12</td><td>-5.65575e+10</td><td>-0.0107816</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2021</td><td>5.22593e+12</td><td>5.1892e+12</td><td>3.6736e+10</td><td>0.00707932</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2022</td><td>4.44798e+12</td><td>5.22593e+12</td><td>-7.77957e+11</td><td>-0.148865</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2023</td><td>4.38485e+12</td><td>4.44798e+12</td><td>-6.31219e+10</td><td>-0.0141912</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>4.19001e+12</td><td>4.38485e+12</td><td>-1.94846e+11</td><td>-0.0444362</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2018</td><td>40645.5</td><td></td><td></td><td></td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2019</td><td>41424.9</td><td>40645.5</td><td>779.387</td><td>0.0191753</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2020</td><td>41099</td><td>41424.9</td><td>-325.892</td><td>-0.00786705</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2021</td><td>41580.7</td><td>41099</td><td>481.765</td><td>0.0117221</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2022</td><td>35548.3</td><td>41580.7</td><td>-6032.47</td><td>-0.145079</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2023</td><td>35215</td><td>35548.3</td><td>-333.261</td><td>-0.00937489</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>33797.1</td><td>35215</td><td>-1417.9</td><td>-0.0402641</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2018</td><td>84.211</td><td></td><td></td><td></td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2019</td><td>84.3563</td><td>84.211</td><td>0.145366</td><td>0.00172621</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2020</td><td>84.56</td><td>84.3563</td><td>0.203659</td><td>0.00241426</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2021</td><td>84.4456</td><td>84.56</td><td>-0.11439</td><td>-0.00135277</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2022</td><td>83.9963</td><td>84.4456</td><td>-0.449268</td><td>-0.00532021</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2023</td><td>84.0412</td><td>83.9963</td><td>0.044878</td><td>0.000534286</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>84.0363</td><td>84.0412</td><td>-0.00487805</td><td>-5.80435e-05</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2018</td><td>1.26811e+08</td><td></td><td></td><td></td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2019</td><td>1.26633e+08</td><td>1.26811e+08</td><td>-178000</td><td>-0.00140366</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2020</td><td>1.26261e+08</td><td>1.26633e+08</td><td>-372000</td><td>-0.00293762</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2021</td><td>1.25682e+08</td><td>1.26261e+08</td><td>-579407</td><td>-0.00458896</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2022</td><td>1.25125e+08</td><td>1.25682e+08</td><td>-556604</td><td>-0.00442868</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2023</td><td>1.24517e+08</td><td>1.25125e+08</td><td>-608339</td><td>-0.00486185</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>1.23975e+08</td><td>1.24517e+08</td><td>-541279</td><td>-0.00434704</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2018</td><td>1.2563e+12</td><td></td><td></td><td></td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2019</td><td>1.30411e+12</td><td>1.2563e+12</td><td>4.7806e+10</td><td>0.038053</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2020</td><td>1.12106e+12</td><td>1.30411e+12</td><td>-1.83041e+11</td><td>-0.140358</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2021</td><td>1.31657e+12</td><td>1.12106e+12</td><td>1.95505e+11</td><td>0.174392</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2022</td><td>1.46693e+12</td><td>1.31657e+12</td><td>1.50365e+11</td><td>0.11421</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2023</td><td>1.79441e+12</td><td>1.46693e+12</td><td>3.27476e+11</td><td>0.223238</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>1.83049e+12</td><td>1.79441e+12</td><td>3.6079e+10</td><td>0.0201063</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2018</td><td>10084.8</td><td></td><td></td><td></td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2019</td><td>10369.6</td><td>10084.8</td><td>284.762</td><td>0.0282367</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2020</td><td>8841.27</td><td>10369.6</td><td>-1528.28</td><td>-0.147382</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2021</td><td>10314.1</td><td>8841.27</td><td>1472.78</td><td>0.16658</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2022</td><td>11405.8</td><td>10314.1</td><td>1091.74</td><td>0.10585</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2023</td><td>13830.8</td><td>11405.8</td><td>2425.05</td><td>0.212616</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>13988</td><td>13830.8</td><td>157.199</td><td>0.0113658</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2018</td><td>74.301</td><td></td><td></td><td></td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2019</td><td>74.53</td><td>74.301</td><td>0.229</td><td>0.00308206</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2020</td><td>70.449</td><td>74.53</td><td>-4.081</td><td>-0.0547565</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2021</td><td>69.75</td><td>70.449</td><td>-0.699</td><td>-0.00992207</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2022</td><td>73.973</td><td>69.75</td><td>4.223</td><td>0.0605448</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2023</td><td>75.069</td><td>73.973</td><td>1.096</td><td>0.0148162</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>75.264</td><td>75.069</td><td>0.195</td><td>0.00259761</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2018</td><td>1.24574e+08</td><td></td><td></td><td></td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2019</td><td>1.25763e+08</td><td>1.24574e+08</td><td>1.18927e+06</td><td>0.00954673</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2020</td><td>1.26799e+08</td><td>1.25763e+08</td><td>1.03607e+06</td><td>0.00823829</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2021</td><td>1.27648e+08</td><td>1.26799e+08</td><td>849094</td><td>0.00669637</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2022</td><td>1.28613e+08</td><td>1.27648e+08</td><td>964969</td><td>0.0075596</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2023</td><td>1.2974e+08</td><td>1.28613e+08</td><td>1.12664e+06</td><td>0.00875993</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>1.30861e+08</td><td>1.2974e+08</td><td>1.12125e+06</td><td>0.00864229</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2018</td><td>2.06565e+13</td><td></td><td></td><td></td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2019</td><td>2.154e+13</td><td>2.06565e+13</td><td>8.83466e+11</td><td>0.0427694</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2020</td><td>2.13753e+13</td><td>2.154e+13</td><td>-1.64701e+11</td><td>-0.00764629</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2021</td><td>2.37256e+13</td><td>2.13753e+13</td><td>2.35036e+12</td><td>0.109957</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2022</td><td>2.60546e+13</td><td>2.37256e+13</td><td>2.32897e+12</td><td>0.0981625</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2023</td><td>2.78115e+13</td><td>2.60546e+13</td><td>1.7569e+12</td><td>0.0674315</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>2.9298e+13</td><td>2.78115e+13</td><td>1.4865e+12</td><td>0.0534489</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2018</td><td>62875.7</td><td></td><td></td><td></td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2019</td><td>65228</td><td>62875.7</td><td>2352.29</td><td>0.0374118</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2020</td><td>64465.3</td><td>65228</td><td>-762.659</td><td>-0.0116922</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2021</td><td>71441.2</td><td>64465.3</td><td>6975.93</td><td>0.108212</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2022</td><td>78008.7</td><td>71441.2</td><td>6567.46</td><td>0.0919281</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2023</td><td>82586.8</td><td>78008.7</td><td>4578.1</td><td>0.058687</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>86169.7</td><td>82586.8</td><td>3582.88</td><td>0.0433832</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2018</td><td>78.639</td><td></td><td></td><td></td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2019</td><td>78.7878</td><td>78.639</td><td>0.14878</td><td>0.00189194</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2020</td><td>76.9805</td><td>78.7878</td><td>-1.80732</td><td>-0.022939</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2021</td><td>76.3293</td><td>76.9805</td><td>-0.65122</td><td>-0.00845954</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2022</td><td>77.4341</td><td>76.3293</td><td>1.10488</td><td>0.0144752</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2023</td><td>78.3854</td><td>77.4341</td><td>0.95122</td><td>0.0122842</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>78.8902</td><td>78.3854</td><td>0.504878</td><td>0.00644097</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2018</td><td>3.2853e+08</td><td></td><td></td><td></td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2019</td><td>3.30226e+08</td><td>3.2853e+08</td><td>1.69665e+06</td><td>0.00516438</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2020</td><td>3.31578e+08</td><td>3.30226e+08</td><td>1.35188e+06</td><td>0.00409379</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2021</td><td>3.321e+08</td><td>3.31578e+08</td><td>522062</td><td>0.00157448</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2022</td><td>3.33996e+08</td><td>3.321e+08</td><td>1.89614e+06</td><td>0.00570954</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2023</td><td>3.36755e+08</td><td>3.33996e+08</td><td>2.75875e+06</td><td>0.00825982</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>3.40004e+08</td><td>3.36755e+08</td><td>3.24874e+06</td><td>0.0096472</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2018</td><td>4.05261e+11</td><td></td><td></td><td></td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2019</td><td>3.8933e+11</td><td>4.05261e+11</td><td>-1.59307e+10</td><td>-0.0393097</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2020</td><td>3.37975e+11</td><td>3.8933e+11</td><td>-5.13554e+10</td><td>-0.131907</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2021</td><td>4.19986e+11</td><td>3.37975e+11</td><td>8.20116e+10</td><td>0.242656</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2022</td><td>4.07596e+11</td><td>4.19986e+11</td><td>-1.23902e+10</td><td>-0.0295015</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2023</td><td>3.81441e+11</td><td>4.07596e+11</td><td>-2.61553e+10</td><td>-0.0641697</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>4.01145e+11</td><td>3.81441e+11</td><td>1.97043e+10</td><td>0.0516575</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2018</td><td>6914.18</td><td></td><td></td><td></td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2019</td><td>6533.71</td><td>6914.18</td><td>-380.467</td><td>-0.0550271</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2020</td><td>5580.6</td><td>6533.71</td><td>-953.107</td><td>-0.145875</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2021</td><td>6828.76</td><td>5580.6</td><td>1248.15</td><td>0.223659</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2022</td><td>6534.25</td><td>6828.76</td><td>-294.508</td><td>-0.0431276</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2023</td><td>6034.27</td><td>6534.25</td><td>-499.977</td><td>-0.0765163</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>6267.19</td><td>6034.27</td><td>232.915</td><td>0.0385986</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2018</td><td>65.726</td><td></td><td></td><td></td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2019</td><td>66.071</td><td>65.726</td><td>0.345</td><td>0.00524906</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2020</td><td>65.15</td><td>66.071</td><td>-0.921</td><td>-0.0139395</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2021</td><td>62.01</td><td>65.15</td><td>-3.14</td><td>-0.0481965</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2022</td><td>65.454</td><td>62.01</td><td>3.444</td><td>0.0555394</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2023</td><td>66.139</td><td>65.454</td><td>0.685</td><td>0.0104654</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>66.312</td><td>66.139</td><td>0.173</td><td>0.0026157</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2018</td><td>5.8613e+07</td><td></td><td></td><td></td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2019</td><td>5.95879e+07</td><td>5.8613e+07</td><td>974884</td><td>0.0166326</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2020</td><td>6.05624e+07</td><td>5.95879e+07</td><td>974496</td><td>0.0163539</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2021</td><td>6.15026e+07</td><td>6.05624e+07</td><td>940222</td><td>0.0155249</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2022</td><td>6.23784e+07</td><td>6.15026e+07</td><td>875807</td><td>0.0142402</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2023</td><td>6.32124e+07</td><td>6.23784e+07</td><td>833974</td><td>0.0133696</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>6.40072e+07</td><td>6.32124e+07</td><td>794803</td><td>0.0125735</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+            </section>
+            
+            <section class="panel " id="sec-2">
+              <h2>Latest available year comparison</h2>
+              <p class="question">How do the selected countries compare for the latest available year of each indicator?</p>
+              <div class="metrics"><div class="metric"><div class="label">Rows</div><div class="value">36</div></div><div class="metric"><div class="label">Indicators</div><div class="value">4</div></div></div>
+              <canvas id="chart-2" height="120"></canvas>
+              <h3>Metric details</h3>
+              
+    <div class="table-wrap">
+      <input class="filter" data-target="table-2" placeholder="Filter table..." />
+      <table id="table-2" class="data-table">
+        <thead><tr><th>country_code</th><th>country_name</th><th>indicator_code</th><th>indicator_name</th><th>latest_year</th><th>value</th></tr></thead>
+        <tbody>
+          <tr><td>USA</td><td>United States</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>2.9298e+13</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>4.68559e+12</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>4.19001e+12</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>3.76081e+12</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>3.69554e+12</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>2.27008e+12</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>2.18582e+12</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>1.83049e+12</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>4.01145e+11</td></tr>
+<tr><td>USA</td><td>United States</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>86169.7</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>56103.7</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>55015.7</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>53341.3</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>33797.1</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>13988</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>10310.5</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>6267.19</td></tr>
+<tr><td>IND</td><td>India</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>2591.99</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>84.0363</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>82.108</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>81.3869</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>80.7927</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>78.8902</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>76.023</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>75.264</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>72.235</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>66.312</td></tr>
+<tr><td>IND</td><td>India</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>1.45094e+09</td></tr>
+<tr><td>USA</td><td>United States</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>3.40004e+08</td></tr>
+<tr><td>BRA</td><td>Brazil</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>2.11999e+08</td></tr>
+<tr><td>MEX</td><td>Mexico</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>1.30861e+08</td></tr>
+<tr><td>JPN</td><td>Japan</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>1.23975e+08</td></tr>
+<tr><td>DEU</td><td>Germany</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>8.35166e+07</td></tr>
+<tr><td>GBR</td><td>United Kingdom</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>6.9281e+07</td></tr>
+<tr><td>ZAF</td><td>South Africa</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>6.40072e+07</td></tr>
+<tr><td>CAN</td><td>Canada</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>4.12623e+07</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+            </section>
+            
+            <section class="panel " id="sec-3">
+              <h2>Indicators by income group and year</h2>
+              <p class="question">How do the indicators compare across income groups, by year?</p>
+              <div class="metrics"><div class="metric"><div class="label">Rows</div><div class="value">84</div></div><div class="metric"><div class="label">Income groups</div><div class="value">3</div></div></div>
+              <canvas id="chart-3" height="120"></canvas>
+              <h3>Metric details</h3>
+              
+    <div class="table-wrap">
+      <input class="filter" data-target="table-3" placeholder="Filter table..." />
+      <table id="table-3" class="data-table">
+        <thead><tr><th>income_level</th><th>indicator_code</th><th>indicator_name</th><th>year</th><th>avg_value</th><th>min_value</th><th>max_value</th><th>n_countries</th></tr></thead>
+        <tbody>
+          <tr><td>High income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2018</td><td>6.89772e+12</td><td>1.72533e+12</td><td>2.06565e+13</td><td>5</td></tr>
+<tr><td>High income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2018</td><td>48536.2</td><td>40645.5</td><td>62875.7</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2018</td><td>81.3605</td><td>78.639</td><td>84.211</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2018</td><td>1.28321e+08</td><td>3.70726e+07</td><td>3.2853e+08</td><td>5</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2018</td><td>2.70293e+12</td><td>2.70293e+12</td><td>2.70293e+12</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2018</td><td>1966.25</td><td>1966.25</td><td>1966.25</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2018</td><td>70.415</td><td>70.415</td><td>70.415</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2018</td><td>1.37466e+09</td><td>1.37466e+09</td><td>1.37466e+09</td><td>1</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2018</td><td>1.19283e+12</td><td>4.05261e+11</td><td>1.91693e+12</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2018</td><td>8766.54</td><td>6914.18</td><td>10084.8</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2018</td><td>71.8867</td><td>65.726</td><td>75.633</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2018</td><td>1.29765e+08</td><td>5.8613e+07</td><td>2.06107e+08</td><td>3</td></tr>
+<tr><td>High income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2019</td><td>7.07301e+12</td><td>1.74373e+12</td><td>2.154e+13</td><td>5</td></tr>
+<tr><td>High income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2019</td><td>48764.5</td><td>41424.9</td><td>65228</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2019</td><td>81.5929</td><td>78.7878</td><td>84.3563</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2019</td><td>1.2884e+08</td><td>3.76185e+07</td><td>3.30226e+08</td><td>5</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2019</td><td>2.83561e+12</td><td>2.83561e+12</td><td>2.83561e+12</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2019</td><td>2041.43</td><td>2041.43</td><td>2041.43</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2019</td><td>70.746</td><td>70.746</td><td>70.746</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2019</td><td>1.38903e+09</td><td>1.38903e+09</td><td>1.38903e+09</td><td>1</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2019</td><td>1.18891e+12</td><td>3.8933e+11</td><td>1.87329e+12</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2019</td><td>8644.37</td><td>6533.71</td><td>10369.6</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2019</td><td>72.1367</td><td>66.071</td><td>75.809</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2019</td><td>1.30935e+08</td><td>5.95879e+07</td><td>2.07455e+08</td><td>3</td></tr>
+<tr><td>High income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2020</td><td>6.97711e+12</td><td>1.65569e+12</td><td>2.13753e+13</td><td>5</td></tr>
+<tr><td>High income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2020</td><td>47462.4</td><td>40815.1</td><td>64465.3</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2020</td><td>80.8887</td><td>76.9805</td><td>84.56</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2020</td><td>1.29154e+08</td><td>3.80286e+07</td><td>3.31578e+08</td><td>5</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2020</td><td>2.67485e+12</td><td>2.67485e+12</td><td>2.67485e+12</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2020</td><td>1907.04</td><td>1907.04</td><td>1907.04</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2020</td><td>70.156</td><td>70.156</td><td>70.156</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2020</td><td>1.40262e+09</td><td>1.40262e+09</td><td>1.40262e+09</td><td>1</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2020</td><td>9.78382e+11</td><td>3.37975e+11</td><td>1.47611e+12</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2020</td><td>7165.36</td><td>5580.6</td><td>8841.27</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2020</td><td>70.035</td><td>65.15</td><td>74.506</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2020</td><td>1.32007e+08</td><td>6.05624e+07</td><td>2.08661e+08</td><td>3</td></tr>
+<tr><td>High income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2021</td><td>7.70475e+12</td><td>2.02238e+12</td><td>2.37256e+13</td><td>5</td></tr>
+<tr><td>High income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2021</td><td>53190.7</td><td>41580.7</td><td>71441.2</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2021</td><td>80.7328</td><td>76.3293</td><td>84.4456</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2021</td><td>1.29239e+08</td><td>3.82399e+07</td><td>3.321e+08</td><td>5</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2021</td><td>3.16727e+12</td><td>3.16727e+12</td><td>3.16727e+12</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2021</td><td>2239.61</td><td>2239.61</td><td>2239.61</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2021</td><td>67.282</td><td>67.282</td><td>67.282</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2021</td><td>1.4142e+09</td><td>1.4142e+09</td><td>1.4142e+09</td><td>1</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2021</td><td>1.13573e+12</td><td>4.19986e+11</td><td>1.67065e+12</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2021</td><td>8371.78</td><td>6828.76</td><td>10314.1</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2021</td><td>68.266</td><td>62.01</td><td>73.038</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2021</td><td>1.329e+08</td><td>6.15026e+07</td><td>2.0955e+08</td><td>3</td></tr>
+<tr><td>High income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2022</td><td>8.01708e+12</td><td>2.20056e+12</td><td>2.60546e+13</td><td>5</td></tr>
+<tr><td>High income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2022</td><td>53519</td><td>35548.3</td><td>78008.7</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2022</td><td>80.8289</td><td>77.4341</td><td>83.9963</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2022</td><td>1.29777e+08</td><td>3.89501e+07</td><td>3.33996e+08</td><td>5</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2022</td><td>3.24994e+12</td><td>3.24994e+12</td><td>3.24994e+12</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2022</td><td>2279.98</td><td>2279.98</td><td>2279.98</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2022</td><td>71.698</td><td>71.698</td><td>71.698</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2022</td><td>1.42542e+09</td><td>1.42542e+09</td><td>1.42542e+09</td><td>1</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2022</td><td>1.27548e+12</td><td>4.07596e+11</td><td>1.95192e+12</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2022</td><td>9073.79</td><td>6534.25</td><td>11405.8</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2022</td><td>71.433</td><td>65.454</td><td>74.872</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2022</td><td>1.33766e+08</td><td>6.23784e+07</td><td>2.10306e+08</td><td>3</td></tr>
+<tr><td>High income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2023</td><td>8.47519e+12</td><td>2.19659e+12</td><td>2.78115e+13</td><td>5</td></tr>
+<tr><td>High income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2023</td><td>55469.2</td><td>35215</td><td>82586.8</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2023</td><td>81.2665</td><td>78.3854</td><td>84.0412</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2023</td><td>1.30627e+08</td><td>4.00491e+07</td><td>3.36755e+08</td><td>5</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2023</td><td>3.50091e+12</td><td>3.50091e+12</td><td>3.50091e+12</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2023</td><td>2434.45</td><td>2434.45</td><td>2434.45</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2023</td><td>72.003</td><td>72.003</td><td>72.003</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2023</td><td>1.43807e+09</td><td>1.43807e+09</td><td>1.43807e+09</td><td>1</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2023</td><td>1.45566e+12</td><td>3.81441e+11</td><td>2.19113e+12</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2023</td><td>10080.9</td><td>6034.27</td><td>13830.8</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2023</td><td>72.352</td><td>66.139</td><td>75.848</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2023</td><td>1.34698e+08</td><td>6.32124e+07</td><td>2.11141e+08</td><td>3</td></tr>
+<tr><td>High income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>8.82785e+12</td><td>2.27008e+12</td><td>2.9298e+13</td><td>5</td></tr>
+<tr><td>High income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>56885.5</td><td>33797.1</td><td>86169.7</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>81.4428</td><td>78.8902</td><td>84.0363</td><td>5</td></tr>
+<tr><td>High income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>1.31608e+08</td><td>4.12623e+07</td><td>3.40004e+08</td><td>5</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>3.76081e+12</td><td>3.76081e+12</td><td>3.76081e+12</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>2591.99</td><td>2591.99</td><td>2591.99</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>72.235</td><td>72.235</td><td>72.235</td><td>1</td></tr>
+<tr><td>Lower middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>1.45094e+09</td><td>1.45094e+09</td><td>1.45094e+09</td><td>1</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.MKTP.CD</td><td>GDP, current US dollars</td><td>2024</td><td>1.47249e+12</td><td>4.01145e+11</td><td>2.18582e+12</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>NY.GDP.PCAP.CD</td><td>GDP per capita, current US dollars</td><td>2024</td><td>10188.6</td><td>6267.19</td><td>13988</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.DYN.LE00.IN</td><td>Life expectancy at birth, total years</td><td>2024</td><td>72.533</td><td>66.312</td><td>76.023</td><td>3</td></tr>
+<tr><td>Upper middle income</td><td>SP.POP.TOTL</td><td>Population, total</td><td>2024</td><td>1.35622e+08</td><td>6.40072e+07</td><td>2.11999e+08</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+            </section>
+            
+  </main>
+  <script>
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+    document.querySelector('.tab')?.classList.add('active');
+
+    document.querySelectorAll('.filter').forEach((input) => {
+      input.addEventListener('input', () => {
+        const q = input.value.toLowerCase();
+        const table = document.getElementById(input.dataset.target);
+        table.querySelectorAll('tbody tr').forEach((tr) => {
+          tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+        });
+      });
+    });
+
+    
+            (() => {
+              const ctx = document.getElementById('chart-0');
+              const payload = {"type": "bar", "title": "Missing rows by indicator", "labels": [], "values": []};
+              if (!ctx || !payload.labels.length) return;
+              new Chart(ctx, {
+                type: payload.type,
+                data: {
+                  labels: payload.labels,
+                  datasets: [{
+                    label: payload.title,
+                    data: payload.values,
+                    backgroundColor: 'rgba(37, 99, 235, 0.55)'
+                  }]
+                },
+                options: {
+                  responsive: true,
+                  plugins: { legend: { display: false }, title: { display: true, text: payload.title } },
+                  scales: { y: { beginAtZero: false } }
+                }
+              });
+            })();
+            
+            (() => {
+              const ctx = document.getElementById('chart-1');
+              const payload = {"type": "bar", "title": "Sample YoY pct_change", "labels": ["BRA NY.GDP.MKTP.CD 2019", "BRA NY.GDP.MKTP.CD 2020", "BRA NY.GDP.MKTP.CD 2021", "BRA NY.GDP.MKTP.CD 2022", "BRA NY.GDP.MKTP.CD 2023", "BRA NY.GDP.MKTP.CD 2024", "BRA NY.GDP.PCAP.CD 2019", "BRA NY.GDP.PCAP.CD 2020", "BRA NY.GDP.PCAP.CD 2021", "BRA NY.GDP.PCAP.CD 2022", "BRA NY.GDP.PCAP.CD 2023", "BRA NY.GDP.PCAP.CD 2024", "BRA SP.DYN.LE00.IN 2019", "BRA SP.DYN.LE00.IN 2020", "BRA SP.DYN.LE00.IN 2021", "BRA SP.DYN.LE00.IN 2022", "BRA SP.DYN.LE00.IN 2023", "BRA SP.DYN.LE00.IN 2024", "BRA SP.POP.TOTL 2019", "BRA SP.POP.TOTL 2020"], "values": [-0.022768491389602324, -0.2120234209965275, 0.13179270683586916, 0.16836379918515143, 0.12254976663998467, -0.0024234758851486233, -0.029119259751140134, -0.21657537029197085, 0.12698872747862308, 0.16416314556170372, 0.11811405691008198, -0.006460130583546122, 0.0023270265624793667, -0.01718793283119415, -0.019703111158832894, 0.025110216599578346, 0.01303558072443636, 0.00230724607108951, 0.006541244561005544, 0.005810321915896173]};
+              if (!ctx || !payload.labels.length) return;
+              new Chart(ctx, {
+                type: payload.type,
+                data: {
+                  labels: payload.labels,
+                  datasets: [{
+                    label: payload.title,
+                    data: payload.values,
+                    backgroundColor: 'rgba(37, 99, 235, 0.55)'
+                  }]
+                },
+                options: {
+                  responsive: true,
+                  plugins: { legend: { display: false }, title: { display: true, text: payload.title } },
+                  scales: { y: { beginAtZero: false } }
+                }
+              });
+            })();
+            
+            (() => {
+              const ctx = document.getElementById('chart-2');
+              const payload = {"type": "bar", "title": "Latest values: NY.GDP.MKTP.CD", "labels": ["USA", "DEU", "JPN", "IND", "GBR", "CAN", "BRA", "MEX", "ZAF"], "values": [29298013000000.0, 4685592577804.69, 4190008188358.57, 3760813470500.86, 3695539513534.15, 2270076189683.46, 2185821610689.31, 1830489311088.89, 401144998373.585]};
+              if (!ctx || !payload.labels.length) return;
+              new Chart(ctx, {
+                type: payload.type,
+                data: {
+                  labels: payload.labels,
+                  datasets: [{
+                    label: payload.title,
+                    data: payload.values,
+                    backgroundColor: 'rgba(37, 99, 235, 0.55)'
+                  }]
+                },
+                options: {
+                  responsive: true,
+                  plugins: { legend: { display: false }, title: { display: true, text: payload.title } },
+                  scales: { y: { beginAtZero: false } }
+                }
+              });
+            })();
+            
+            (() => {
+              const ctx = document.getElementById('chart-3');
+              const payload = {"type": "bar", "title": "Avg by income group/year: NY.GDP.MKTP.CD", "labels": ["High income 2018", "Lower middle income 2018", "Upper middle income 2018", "High income 2019", "Lower middle income 2019", "Upper middle income 2019", "High income 2020", "Lower middle income 2020", "Upper middle income 2020", "High income 2021", "Lower middle income 2021", "Upper middle income 2021", "High income 2022", "Lower middle income 2022", "Upper middle income 2022", "High income 2023", "Lower middle income 2023", "Upper middle income 2023", "High income 2024", "Lower middle income 2024"], "values": [6897720336617.052, 2702929641648.74, 1192831601629.0522, 7073014165338.078, 2835606256558.19, 1188908147096.743, 6977113189181.18, 2674851578587.27, 978382217962.4484, 7704753522797.317, 3167270623260.47, 1135734383371.4026, 8017083809861.026, 3249938492013.47, 1275484903131.5283, 8475193858517.742, 3500906030644.76, 1455660945964.7039, 8827845893876.174, 3760813470500.86]};
+              if (!ctx || !payload.labels.length) return;
+              new Chart(ctx, {
+                type: payload.type,
+                data: {
+                  labels: payload.labels,
+                  datasets: [{
+                    label: payload.title,
+                    data: payload.values,
+                    backgroundColor: 'rgba(37, 99, 235, 0.55)'
+                  }]
+                },
+                options: {
+                  responsive: true,
+                  plugins: { legend: { display: false }, title: { display: true, text: payload.title } },
+                  scales: { y: { beginAtZero: false } }
+                }
+              });
+            })();
+            
+  </script>
+</body>
+</html>

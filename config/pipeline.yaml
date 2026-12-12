@@ -1,0 +1,37 @@
+world_bank:
+  base_url: "https://api.worldbank.org/v2"
+  per_page: 1000
+  format: "json"
+  timeout_seconds: 30
+  max_retries: 5
+  retry_backoff_seconds: 2
+
+# To extend scope: add ISO3 codes under countries, or add indicator code + name.
+# No pipeline code changes required — re-run the job after editing.
+scope:
+  countries:
+    - BRA
+    - CAN
+    - DEU
+    - GBR
+    - IND
+    - JPN
+    - MEX
+    - USA
+    - ZAF
+  indicators:
+    SP.POP.TOTL:
+      name: "Population, total"
+    NY.GDP.MKTP.CD:
+      name: "GDP, current US dollars"
+    NY.GDP.PCAP.CD:
+      name: "GDP per capita, current US dollars"
+    SP.DYN.LE00.IN:
+      name: "Life expectancy at birth, total years"
+  year_start: 2018
+  year_end: 2024
+
+paths:
+  raw_dir: "data/raw"
+  analytical_db: "data/analytical/worldbank.sqlite"
+  reports_dir: "data/reports"

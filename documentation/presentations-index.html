@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lateral — Technical Meeting Decks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1c1a;
+      --panel: #16302b;
+      --ink: #e8f2ef;
+      --muted: #9bb5ae;
+      --accent: #d4a15a;
+      --line: rgba(232, 242, 239, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(212, 161, 90, 0.18), transparent 55%),
+        radial-gradient(700px 400px at 100% 0%, rgba(74, 140, 122, 0.22), transparent 50%),
+        var(--bg);
+    }
+    main { max-width: 920px; margin: 0 auto; padding: 4rem 1.5rem 3rem; }
+    h1 {
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin: 0 0 0.5rem;
+    }
+    .lede { color: var(--muted); font-size: 1.05rem; max-width: 42rem; line-height: 1.55; }
+    .grid { display: grid; gap: 1rem; margin-top: 2.25rem; }
+    a.card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent), var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.25rem 1.35rem;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+    a.card:hover { transform: translateY(-2px); border-color: rgba(212,161,90,.45); }
+    .num {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: .85rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    a.card h2 {
+      font-family: Fraunces, Georgia, serif;
+      font-size: 1.35rem;
+      margin: .35rem 0 .4rem;
+    }
+    a.card p { margin: 0; color: var(--muted); line-height: 1.45; }
+    .hint { margin-top: 2rem; color: var(--muted); font-size: .92rem; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(0,0,0,.28);
+      padding: .12rem .35rem;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Technical meeting decks</h1>
+    <p class="lede">
+      Overviews 01–03 are single-page summaries. Deck 04 is a full slide presentation
+      (use <strong>← →</strong>). All files are self-contained — no server required.
+    </p>
+    <div class="grid">
+      <a class="card" href="01-repo-and-run-order.html">
+        <div class="num">Overview 01 · one page</div>
+        <h2>Repo files &amp; run order</h2>
+        <p>High-level map of key files and asset execution order.</p>
+      </a>
+      <a class="card" href="02-data-model.html">
+        <div class="num">Overview 02 · one page</div>
+        <h2>Data model design</h2>
+        <p>UML class diagram of cleaned tables, analytics grain, and reporting views.</p>
+      </a>
+      <a class="card" href="03-architecture.html">
+        <div class="num">Overview 03 · one page</div>
+        <h2>Architecture</h2>
+        <p>Data flow, local stack, and cloud mapping at a glance.</p>
+      </a>
+      <a class="card" href="04-end-to-end-presentation.html">
+        <div class="num">Deck 04 · full slides</div>
+        <h2>End-to-end presentation</h2>
+        <p>Full meeting story: design, build, outputs, production, open items.</p>
+      </a>
+    </div>
+    <p class="hint">From the project root: <code>open documentation/presentations-index.html</code></p>
+  </main>
+</body>
+</html>

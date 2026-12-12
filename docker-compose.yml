@@ -1,0 +1,16 @@
+services:
+  dagster:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DAGSTER_HOME: /opt/dagster/dagster_home
+      PIPELINE_CONFIG_PATH: /opt/dagster/app/config/pipeline.yaml
+      PYTHONPATH: /opt/dagster/app
+    volumes:
+      - ./pipeline:/opt/dagster/app/pipeline
+      - ./tests:/opt/dagster/app/tests
+      - ./workspace.yaml:/opt/dagster/app/workspace.yaml
+      - ./config:/opt/dagster/app/config:ro
+      - ./data:/opt/dagster/app/data
+      - ./dagster_home:/opt/dagster/dagster_home

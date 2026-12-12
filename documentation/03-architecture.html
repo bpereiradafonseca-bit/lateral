@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03 — Architecture (overview)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1c1a; --panel: #18332d; --ink: #e8f2ef; --muted: #9bb5ae;
+      --accent: #d4a15a; --line: rgba(232,242,239,.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 500px at 100% 0%, rgba(74,140,122,.22), transparent 50%),
+        radial-gradient(700px 400px at 0% 90%, rgba(212,161,90,.12), transparent 45%),
+        var(--bg);
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+    .top { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: baseline; margin-bottom: 1.5rem; }
+    .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .78rem; }
+    a.back { color: var(--accent); text-decoration: none; font-size: .92rem; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 0 0 .5rem; }
+    .lede { color: var(--muted); margin: 0 0 1.5rem; max-width: 42rem; line-height: 1.5; }
+    .mermaid {
+      background: rgba(0,0,0,.22); border: 1px solid var(--line);
+      border-radius: 16px; padding: 1rem; margin-bottom: 1rem;
+    }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem;
+    }
+    .card h2 { margin: 0 0 .4rem; font-size: 1.02rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.45; }
+    strong { color: var(--ink); }
+    code { font-family: "IBM Plex Mono", monospace; color: #dceee8; font-size: .86rem; }
+    .map {
+      margin-top: 1rem; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 14px; padding: 1rem 1.1rem;
+    }
+    .map h2 { margin: 0 0 .55rem; font-size: 1.02rem; }
+    .map p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <div class="eyebrow">Overview 03 · one page</div>
+      <a class="back" href="presentations-index.html">All decks</a>
+    </div>
+    <h1>Architecture</h1>
+    <p class="lede">Local Docker + Dagster orchestrates extract → clean → analytics → reports. Same boundaries map to cloud object storage, Spark, and a warehouse.</p>
+
+    <div class="mermaid">
+flowchart LR
+  cfg[Config YAML] --> job[Dagster job]
+  api[World Bank API] --> raw[Raw JSON]
+  job --> raw
+  raw --> cleaned[Cleaned SQLite]
+  cleaned --> values[indicator_values]
+  values --> reports[Views CSV HTML]
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Orchestration</h2>
+        <p><strong>Dagster</strong> asset graph + <code>world_bank_ingest_job</code>; optional UI on :3000.</p>
+      </div>
+      <div class="card">
+        <h2>Runtime</h2>
+        <p><strong>Docker Compose</strong> mounts config/pipeline/data; one command via <code>run_ingest.sh</code>.</p>
+      </div>
+      <div class="card">
+        <h2>API boundary</h2>
+        <p><strong>WorldBankApiResource</strong> — paging, retries, provenance per page.</p>
+      </div>
+      <div class="card">
+        <h2>Storage</h2>
+        <p>Files for raw; <strong>SQLite</strong> for cleaned/analytics/views; reports under <code>data/reports/</code>.</p>
+      </div>
+    </div>
+
+    <div class="map">
+      <h2>Cloud mapping (high level)</h2>
+      <p>
+        Local raw → <strong>S3 / ADLS</strong> · transforms → <strong>Glue/EMR or Synapse/Fabric</strong> ·
+        SQLite tables → <strong>Snowflake</strong> (or Synapse/Fabric warehouse) ·
+        HTML/CSV → BI / static hosting. Dagster keeps schedule, lineage, and backfills.
+      </p>
+    </div>
+  </main>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+  </script>
+</body>
+</html>
